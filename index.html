@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Bloc de Notas Pro+</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #1b1b2a;
+    color: #eaeaf5;
+}
+
+header {
+    padding: 10px;
+    background: #2a2a40;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+textarea {
+    width: 100%;
+    height: 70vh;
+    background: #2c2c44;
+    color: #eaeaf5;
+    border: none;
+    padding: 18px;
+    font-size: 18px;
+    resize: none;
+    outline: none;
+    line-height: 1.6;
+}
+
+button {
+    background: #3b3b5c;
+    border: none;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #50507a;
+}
+
+.tag {
+    background: #44446f;
+    padding: 6px 10px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px;
+}
+
+.font-controls {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+
+<button onclick="shareTwitter()">🐦 Tweet</button>
+
+<div class="font-controls">
+🔠
+<input type="range" min="12" max="80" value="18" id="fontRange" oninput="changeFont(this.value)">
+<span id="fontValue">18</span>px
+</div>
+
+<div>
+<button onclick="setFont(14)">S</button>
+<button onclick="setFont(18)">M</button>
+<button onclick="setFont(26)">L</button>
+<button onclick="setFont(40)">XL</button>
+<button onclick="setFont(60)">XXL</button>
+</div>
+
+<input id="tagInput" placeholder="Etiqueta">
+<button onclick="addTag()">➕</button>
+
+</header>
+
+<h3 style="margin:10px;">📚 Etiquetas</h3>
+<div id="tags"></div>
+
+<textarea id="note" placeholder="Escribe aquí... todo se guarda automáticamente"></textarea>
+
+<script>
+
+let tags = [];
+const note = document.getElementById("note");
+
+/* 💾 cargar */
+function load(){
+    note.value = localStorage.getItem("note") || "";
+    tags = JSON.parse(localStorage.getItem("tags") || "[]");
+    renderTags();
+}
+
+/* 💾 autosave */
+note.addEventListener("input", () => {
+    localStorage.setItem("note", note.value);
+});
+
+/* 🔠 fuente */
+function changeFont(size){
+    note.style.fontSize = size + "px";
+    document.getElementById("fontValue").innerText = size;
+}
+
+function setFont(size){
+    document.getElementById("fontRange").value = size;
+    changeFont(size);
+}
+
+/* 🐦 tweet */
+function shareTwitter(){
+    const text = encodeURIComponent(note.value);
+    window.open("https://twitter.com/intent/tweet?text=" + text, "_blank");
+}
+
+/* 🗂 etiquetas */
+function addTag(){
+    const input = document.getElementById("tagInput");
+    const t = input.value.trim();
+
+    if(!t) return;
+
+    if(tags.includes(t)){
+        input.value = "";
+        return;
+    }
+
+    tags.push(t);
+    input.value = "";
+    saveTags();
+    renderTags();
+}
+
+function removeTag(tag){
+    tags = tags.filter(t => t !== tag);
+    saveTags();
+    renderTags();
+}
+
+function saveTags(){
+    localStorage.setItem("tags", JSON.stringify(tags));
+}
+
+function renderTags(){
+    const div = document.getElementById("tags");
+    div.innerHTML = "";
+
+    tags.forEach(t => {
+        const box = document.createElement("span");
+        box.className = "tag";
+
+        box.innerHTML = `
+            ${t}
+            <button onclick="removeTag('${t}')" 
+                style="background:#ff5c5c;border:none;border-radius:6px;color:white;cursor:pointer;">
+                ✕
+            </button>
+        `;
+
+        div.appendChild(box);
+    });
+}
+
+/* init */
+load();
+
+</script>
+
+</body>
+</html>
